@@ -1,9 +1,11 @@
 # Better Shield PvP
 
-## Setup
+### The source code for the Better Shield PvP mod
+## Keybinds: 
+R
+## Description:
+Left Click + Right Click = Left Click. \
+When you hold your shield while hitting someone, just forget about stopping holding right-click. This mod will automatically do it for you.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
-
-## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+### This mod is available for:
+Minecraft Fabric 1.21.11
