@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "better-shield-pvp",
+	"version": "${version}",
+	"name": "Better Shield PvP",
+	"description": "Left click while right click = left click!",
+	"authors": [
+		"Beadu"
+	],
+	"contact": {
+		"homepage": "",
+		"sources": "https://github.com/BeaduMakesMods/BetterShieldPvP"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/better-shield-pvp/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"beadu.mm.BetterShieldPvP"
+		],
+		"client": [
+			"beadu.mm.client.BetterShieldPvPClient"
+		]
+	},
+	"mixins": [
+		"better-shield-pvp.mixins.json",
+		{
+			"config": "better-shield-pvp.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
