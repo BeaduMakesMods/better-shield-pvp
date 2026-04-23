@@ -1,4 +1,7 @@
 {
 	"key.category.better-shield-pvp": "Better Shield PvP",
-	"key.better-shield-pvp.toggle": "Toggle Shield Drop"
+	"key.better-shield-pvp.toggle": "Toggle Shield Drop",
+	"key.better-shield-pvp.config": "Open Config",
+	"text.config.better-shield-pvp.title": "Better Shield PvP Config",
+	"text.config.better-shield-pvp.option.featureEnabled": "Shield Drop Enabled"
 }

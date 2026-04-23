@@ -1,11 +1,10 @@
 package beadu.mm.client;
 
-import com.google.gson.Gson;
+import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -13,22 +12,20 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 public class BetterShieldPvPClient implements ClientModInitializer {
 
 	public static KeyBinding toggleKey;
-	public static boolean featureEnabled = true;
+	public static KeyBinding configKey;
 	public static boolean rightSuppressed = false;
 
-	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("better-shield-pvp.json");
-	private static final Gson GSON = new Gson();
+	public static final InputUtil.Key USE_KEY = InputUtil.Type.MOUSE.createFromCode(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+
+	private static final Text TEXT_ON  = Text.literal("Shield Drop: ON");
+	private static final Text TEXT_OFF = Text.literal("Shield Drop: OFF");
 
 	@Override
 	public void onInitializeClient() {
-		loadConfig();
+		MidnightConfig.init("better-shield-pvp", ModConfig.class);
 
 		toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 			"key.better-shield-pvp.toggle",
@@ -37,40 +34,38 @@ public class BetterShieldPvPClient implements ClientModInitializer {
 			new KeyBinding.Category(Identifier.of("better-shield-pvp", "category"))
 		));
 
+		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+			"key.better-shield-pvp.config",
+			InputUtil.Type.KEYSYM,
+			GLFW.GLFW_KEY_Y,
+			new KeyBinding.Category(Identifier.of("better-shield-pvp", "category"))
+		));
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleKey.wasPressed()) {
-				featureEnabled = !featureEnabled;
-				if (!featureEnabled) {
-					// Clear suppression so disabled state is fully inert
+				ModConfig.featureEnabled = !ModConfig.featureEnabled;
+				if (!ModConfig.featureEnabled && rightSuppressed) {
 					rightSuppressed = false;
+					boolean useStillHeld = GLFW.glfwGetMouseButton(
+						client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_RIGHT
+					) == GLFW.GLFW_PRESS;
+					KeyBinding.setKeyPressed(USE_KEY, useStillHeld);
 				}
-				saveConfig();
+				MidnightConfig.write("better-shield-pvp");
+			}
+			while (configKey.wasPressed()) {
+				client.setScreen(MidnightConfig.getScreen(client.currentScreen, "better-shield-pvp"));
 			}
 		});
 
 		HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
 			MinecraftClient client = MinecraftClient.getInstance();
-			String text = featureEnabled ? "Shield Drop: ON" : "Shield Drop: OFF";
-			int color = featureEnabled ? 0x55FF55 : 0xFF5555;
-			int x = (client.getWindow().getScaledWidth() - client.textRenderer.getWidth(text)) / 2;
-			drawContext.drawTextWithShadow(client.textRenderer, Text.literal(text), x, 5, color);
+			drawContext.drawTextWithShadow(
+				client.textRenderer,
+				ModConfig.featureEnabled ? TEXT_ON : TEXT_OFF,
+				5, 5,
+				ModConfig.featureEnabled ? 0x55FF55 : 0xFF5555
+			);
 		});
 	}
-
-	private static void loadConfig() {
-		try {
-			if (Files.exists(CONFIG_PATH)) {
-				Config cfg = GSON.fromJson(Files.readString(CONFIG_PATH), Config.class);
-				if (cfg != null) featureEnabled = cfg.enabled;
-			}
-		} catch (IOException ignored) {}
-	}
-
-	public static void saveConfig() {
-		try {
-			Files.writeString(CONFIG_PATH, GSON.toJson(new Config(featureEnabled)));
-		} catch (IOException ignored) {}
-	}
-
-	private record Config(boolean enabled) {}
 }
