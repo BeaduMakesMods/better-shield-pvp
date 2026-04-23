@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ExampleClientMixin",
-		"MouseMixin"
+		"MouseMixin",
+		"HandleInputEventsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
